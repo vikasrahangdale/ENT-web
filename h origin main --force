@@ -1,0 +1,24 @@
+[33mcommit c2b82d7d57ceb47b86962f7154da5bc97242effa[m
+Merge: 6a93918 a42b049
+Author: vikas rahangdale <vikasrahangdale5606@gmail.com>
+Date:   Sat Nov 1 17:23:38 2025 +0530
+
+    Remove .env from repo and add to .gitignore
+
+[33mcommit a42b04976b4aa3b543aac1ab73516c14eeb0f57b[m[33m ([m[1;31morigin/main[m[33m)[m
+Author: Vikas Rahnagdale <152589041+vikasrahangdale@users.noreply.github.com>
+Date:   Sat Nov 1 17:20:57 2025 +0530
+
+    vvv
+
+[33mcommit ab6c6e88a2fea888a55445d7aaa95e7db131b7a5[m
+Author: vikas rahangdale <vikasrahangdale5606@gmail.com>
+Date:   Sat Nov 1 16:59:35 2025 +0530
+
+    done ent
+
+[33mcommit 99d07a62e8042abdf481d249c93287b439fface2[m
+Author: vikas rahangdale <vikasrahangdale5606@gmail.com>
+Date:   Sat Nov 1 13:33:47 2025 +0530
+
+    done all the web
