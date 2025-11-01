@@ -61,7 +61,7 @@ export default function HeroSection() {
           <h1 className="text-3xl sm:text-5xl lg:text-7xl font-bold text-white leading-tight">
             Your Global Partner for
             <span className="block text-white">
-              Industrial & Educational Solutions
+              Industrial & Factorial Solutions
             </span>
           </h1>
 

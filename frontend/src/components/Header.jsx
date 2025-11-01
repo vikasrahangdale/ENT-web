@@ -21,7 +21,9 @@ export default function Header() {
     { name: "About", href: "#about" },
     { name: "Products", href: "#products" },
     { name: "Industries", href: "#industries" },
+    { name: "Laboratory", href: "#laboratory" },
     { name: "Contact", href: "#contact" },
+
     { name: "Blog", href: "/blog" },
   ];
 
@@ -83,7 +85,7 @@ export default function Header() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${headerStyle}`}
     >
-      <div className="max-w-7xl mx-auto px-8 lg:px-0">
+      <div className="max-w-7xl mx-auto px-1 lg:px-0">
         <div className="flex items-center justify-between">
           {/* ✅ Logo */}
           <div
@@ -113,7 +115,7 @@ export default function Header() {
               <button
                 key={item.name}
                 onClick={() => handleMenuClick(item)}
-                className={`relative text-md font-medium transition-colors duration-300 group ${textColor}`}
+                className={`relative text-md cursor-pointer font-medium transition-colors duration-300 group ${textColor}`}
               >
                 {item.name}
                 <span

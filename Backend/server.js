@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -5,8 +6,7 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const blogRoutes = require("./routes/blogRoutes");
-
-dotenv.config();
+const contactRoutes = require( "./routes/contactRoutes.js");
 const app = express();
 
 // Connect MongoDB
@@ -24,6 +24,7 @@ app.use(cors({
 // Routes
 app.use("/admin", authRoutes);
 app.use("/admin", blogRoutes);
+app.use("/contact", contactRoutes);
 
 // Health check route
 app.get("/", (req, res) => {

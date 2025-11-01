@@ -1,5 +1,4 @@
 import React, { useRef, useState, useEffect } from "react";
-import emailjs from "emailjs-com";
 import {
   Mail,
   Phone,
@@ -31,6 +30,7 @@ export default function ContactSection() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Animate section on scroll
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => setIsInView(entry.isIntersecting),
@@ -46,12 +46,10 @@ export default function ContactSection() {
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
-      // Check file size (max 10MB)
       if (selectedFile.size > 10 * 1024 * 1024) {
         alert("File size too large! Please select a file smaller than 10MB.");
         return;
       }
-      
       setFile(selectedFile);
       setFileName(selectedFile.name);
     }
@@ -60,69 +58,55 @@ export default function ContactSection() {
   const removeFile = () => {
     setFile(null);
     setFileName("");
-    // Reset file input
-    const fileInput = document.getElementById('file');
-    if (fileInput) fileInput.value = '';
+    const fileInput = document.getElementById("file");
+    if (fileInput) fileInput.value = "";
   };
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
-  setIsLoading(true);
+  // ✅ Send form data to backend API
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
 
-  try {
-    // Convert file to Base64 (if user selected one)
-    let base64File = "";
-    const fileInput = document.getElementById("file");
-    const file = fileInput?.files[0];
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("email", formData.email);
+      formDataToSend.append("contact", formData.contact);
+      formDataToSend.append("company", formData.company);
+      formDataToSend.append("message", formData.message);
+      if (file) formDataToSend.append("file", file);
 
-    if (file) {
-      base64File = await toBase64(file);
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/contact/send`,
+        {
+          method: "POST",
+          body: formDataToSend,
+        }
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setIsSubmitted(true);
+        setFormData({
+          name: "",
+          email: "",
+          contact: "",
+          company: "",
+          message: "",
+        });
+        removeFile();
+        setTimeout(() => setIsSubmitted(false), 4000);
+      } else {
+        alert(result.message || "❌ Failed to send message.");
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      alert("❌ Something went wrong. Please try again later.");
+    } finally {
+      setIsLoading(false);
     }
-
-    await emailjs.send(
-      "service_3flb1ho",
-      "template_lx2emda",
-      {
-        name: formData.name,
-        email: formData.email,
-        contact: formData.contact,
-        company: formData.company,
-        message: formData.message,
-        time: new Date().toLocaleString(),
-        file: base64File ? "📎 File attached successfully." : "No file uploaded.",
-      },
-      "DWVzzflKieR9L43kR"
-    );
-
-    setIsSubmitted(true);
-    setFormData({
-      name: "",
-      email: "",
-      contact: "",
-      company: "",
-      message: "",
-    });
-    fileInput.value = ""; // Reset file input
-
-    setTimeout(() => setIsSubmitted(false), 4000);
-  } catch (error) {
-    console.error("Email send error:", error);
-    alert("❌ Something went wrong. Please try again later.");
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-// Helper function to convert file → Base64
-const toBase64 = (file) => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = (error) => reject(error);
-  });
-};
-
+  };
 
   const contactInfo = [
     {
@@ -160,12 +144,12 @@ const toBase64 = (file) => {
       className="py-20 lg:py-32 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 relative overflow-hidden"
       ref={ref}
     >
-      {/* Background Elements */}
+      {/* Background elements */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-blue-200/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
+        {/* Header */}
         <div
           className={`text-center mb-20 transition-all duration-1000 ${
             isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
@@ -191,7 +175,7 @@ const toBase64 = (file) => {
 
         {/* Contact Info + Form */}
         <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Contact Info */}
+          {/* Info side */}
           <div
             className={`space-y-8 transition-all duration-1000 ${
               isInView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8"
@@ -284,19 +268,13 @@ const toBase64 = (file) => {
               onSubmit={handleSubmit}
               className="bg-white rounded-3xl p-8 border border-gray-200/60 relative overflow-hidden"
             >
-              {/* Background Circles */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full -translate-y-16 translate-x-16"></div>
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-emerald-500/5 rounded-full translate-y-12 -translate-x-12"></div>
-
+              {/* Form fields */}
               <div className="relative z-10 space-y-6">
-                {/* Name */}
+                {/* Full name */}
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
                     <User className="w-4 h-4 text-gray-500" />
-                    <label
-                      htmlFor="name"
-                      className="block text-sm font-semibold text-gray-700"
-                    >
+                    <label htmlFor="name" className="block text-sm font-semibold text-gray-700">
                       Full Name *
                     </label>
                   </div>
@@ -316,10 +294,7 @@ const toBase64 = (file) => {
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
                     <Mail className="w-4 h-4 text-gray-500" />
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-semibold text-gray-700"
-                    >
+                    <label htmlFor="email" className="block text-sm font-semibold text-gray-700">
                       Email Address *
                     </label>
                   </div>
@@ -339,10 +314,7 @@ const toBase64 = (file) => {
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
                     <Contact className="w-4 h-4 text-gray-500" />
-                    <label
-                      htmlFor="contact"
-                      className="block text-sm font-semibold text-gray-700"
-                    >
+                    <label htmlFor="contact" className="block text-sm font-semibold text-gray-700">
                       Contact Number *
                     </label>
                   </div>
@@ -362,10 +334,7 @@ const toBase64 = (file) => {
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
                     <Building className="w-4 h-4 text-gray-500" />
-                    <label
-                      htmlFor="company"
-                      className="block text-sm font-semibold text-gray-700"
-                    >
+                    <label htmlFor="company" className="block text-sm font-semibold text-gray-700">
                       Company Name / Institute Name
                     </label>
                   </div>
@@ -380,18 +349,14 @@ const toBase64 = (file) => {
                   />
                 </div>
 
-                {/* File Upload */}
+                {/* File upload */}
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
                     <Upload className="w-4 h-4 text-gray-500" />
-                    <label
-                      htmlFor="file"
-                      className="block text-sm font-semibold text-gray-700"
-                    >
+                    <label htmlFor="file" className="block text-sm font-semibold text-gray-700">
                       Upload File (Optional)
                     </label>
                   </div>
-
                   <div className="space-y-3">
                     <input
                       type="file"
@@ -401,7 +366,6 @@ const toBase64 = (file) => {
                       className="w-full px-4 py-4 rounded-2xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 outline-none transition-all duration-300 bg-gray-50/50 backdrop-blur-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200"
                       accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt"
                     />
-                    
                     {fileName && (
                       <div className="flex items-center justify-between p-3 bg-blue-50 rounded-xl border border-blue-200">
                         <span className="text-sm font-medium text-blue-700 truncate">
@@ -417,7 +381,6 @@ const toBase64 = (file) => {
                       </div>
                     )}
                   </div>
-
                   <p className="mt-2 text-sm text-gray-500">
                     Supported formats: PDF, DOC, DOCX, JPG, PNG, TXT (Max 10MB)
                   </p>
@@ -427,10 +390,7 @@ const toBase64 = (file) => {
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
                     <MessageCircle className="w-4 h-4 text-gray-500" />
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-semibold text-gray-700"
-                    >
+                    <label htmlFor="message" className="block text-sm font-semibold text-gray-700">
                       Message *
                     </label>
                   </div>
@@ -446,7 +406,7 @@ const toBase64 = (file) => {
                   ></textarea>
                 </div>
 
-                {/* Submit Button */}
+                {/* Submit */}
                 <button
                   type="submit"
                   disabled={isLoading || isSubmitted}
@@ -478,17 +438,12 @@ const toBase64 = (file) => {
                   )}
                 </button>
 
-                {/* Success Message */}
+                {/* Success message */}
                 {isSubmitted && (
                   <div className="text-center p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-700 font-semibold transition-all duration-500">
                     ✅ Thank you! We've received your message and will get back to you within 24 hours.
                   </div>
                 )}
-
-                {/* Debug Info (Remove in production) */}
-                <div className="text-xs text-gray-400 text-center">
-                  Form Status: {isLoading ? "Sending..." : isSubmitted ? "Sent!" : "Ready"}
-                </div>
               </div>
             </form>
           </div>

@@ -96,14 +96,7 @@ export default function IndustriesSection() {
       stats: '100+ Rigs',
       features: ['Petroleum', 'Natural Gas', 'Offshore']
     },
-    {
-      icon: Shield,
-      title: 'Defence',
-      description: 'High-grade components for defence and security applications.',
-      color: 'from-rose-600 to-red-800',
-      stats: 'Classified Projects',
-      features: ['Security Grade', 'Military Spec', 'Classified']
-    },
+   
     {
       icon: GraduationCap,
       title: 'Educational Institutions',
